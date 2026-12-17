@@ -1,0 +1,44 @@
+name: BTC 信号推送
+
+on:
+  schedule:
+    - cron: '1,16,31,46 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: btc-signal
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: 拉取仓库（含上次保存的 state.json）
+        uses: actions/checkout@v4
+
+      - name: 设置 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 运行一次扫描
+        env:
+          FEISHU_WEBHOOK: ${{ secrets.FEISHU_WEBHOOK }}
+          TZ: Asia/Shanghai
+        run: python3 btc_signal_bot.py --once
+
+      - name: 保存持仓状态到仓库
+        run: |
+          git config user.name "btc-bot"
+          git config user.email "btc-bot@users.noreply.github.com"
+          if [ -f state.json ]; then
+            git add -f state.json
+            if ! git diff --cached --quiet; then
+              git commit -m "state: $(date -u +%Y-%m-%dT%H:%M)Z"
+              git push origin HEAD:${{ github.ref_name }}
+            fi
+          fi
