@@ -1,0 +1,17 @@
+{
+  "balance": 100.0,
+  "position": "空仓",
+  "qty": 0.0,
+  "entry": 0.0,
+  "sl": 0.0,
+  "tp1": 0.0,
+  "tp2": 0.0,
+  "open_time": "",
+  "open_signal": "",
+  "last_close_ts": 0,
+  "addon_used": false,
+  "realized_pnl": 0.0,
+  "trade_count": 0,
+  "last_scan_bar_t": 1797489900000,
+  "equity_peak": 100.0
+}
